@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Only call get() when the profile document exists (avoids deny on new users).
+    function userProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasProfile() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return hasProfile() && userProfile().data.role in ['admin', 'warden'];
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isStaff();
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['email', 'fullName', 'role', 'createdAt'])
+        && request.resource.data.role in ['student', 'warden', 'admin'];
+      allow update: if isStaff() || isOwner(userId);
+      allow delete: if isStaff();
+    }
+
+    match /rooms/{roomId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    match /complaints/{id} {
+      allow read: if isSignedIn() &&
+        (isStaff() || resource.data.studentId == request.auth.uid);
+      allow create: if isSignedIn() &&
+        request.resource.data.studentId == request.auth.uid;
+      allow update: if isStaff() ||
+        (isSignedIn() &&
+          resource.data.studentId == request.auth.uid &&
+          request.resource.data.status == resource.data.status);
+      allow delete: if isStaff();
+    }
+
+    match /leave_requests/{id} {
+      allow read: if isSignedIn() &&
+        (isStaff() || resource.data.studentId == request.auth.uid);
+      allow create: if isSignedIn() &&
+        request.resource.data.studentId == request.auth.uid &&
+        request.resource.data.status == 'pending';
+      allow update: if isStaff();
+      allow delete: if isStaff();
+    }
+
+    match /announcements/{id} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    match /attendance/{id} {
+      allow read: if isSignedIn() &&
+        (isStaff() || resource.data.studentId == request.auth.uid);
+      allow write: if isStaff();
+    }
+
+    match /notifications/{id} {
+      allow read: if isSignedIn() &&
+        resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() &&
+        resource.data.userId == request.auth.uid;
+      allow delete: if isStaff();
+    }
+  }
+}

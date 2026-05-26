@@ -1,0 +1,29 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "hostel-management-applic-44d83",
+          "appId": "1:586563884550:android:ad9432c2f33663c1531587",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "hostel-management-applic-44d83",
+          "configurations": {
+            "android": "1:586563884550:android:ad9432c2f33663c1531587",
+            "ios": "1:586563884550:ios:282b6b7f1c6ff9c2531587",
+            "macos": "1:586563884550:ios:282b6b7f1c6ff9c2531587",
+            "web": "1:586563884550:web:331534e37f9411a5531587",
+            "windows": "1:586563884550:web:c273cc5543c69072531587"
+          }
+        }
+      }
+    }
+  }
+}
